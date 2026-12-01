@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ hw.title }} · MITS Daily Diary{% endblock %}
+{% block content %}
+<h1>{{ hw.title }}</h1>
+<p><span class="status status-{{ hw.status }}">{{ hw.status }}</span></p>
+<table>
+  <tr><th>Class</th><td>{{ hw.class_name }}</td></tr>
+  <tr><th>Subject</th><td>{{ hw.subject }}</td></tr>
+  <tr><th>Date set</th><td>{{ hw.date_set }}</td></tr>
+  <tr><th>Due</th><td>{{ hw.due_date or "—" }}</td></tr>
+  <tr><th>Details</th><td>{{ hw.details or "—" }}</td></tr>
+  <tr><th>Created</th><td>{{ hw.created_at }}</td></tr>
+</table>
+<form method="post" action="{{ url_for('change_status', homework_id=hw.id) }}">
+  <label for="status">Change status</label>
+  <select id="status" name="status">
+    {% for s in statuses %}
+      <option value="{{ s }}" {% if s == hw.status %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Update status</button>
+</form>
+<p><a href="{{ url_for('index') }}">Back to all homework</a></p>
+{% endblock %}

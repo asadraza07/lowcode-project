@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MITS Daily Diary{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 0; color: #1f2933; background: #f7f7f5; }
+    header { background: #1d4e89; color: #fff; padding: 1rem 1.5rem; }
+    header a { color: #fff; margin-right: 1rem; }
+    main { max-width: 860px; margin: 1.5rem auto; padding: 0 1rem; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { padding: .6rem; border-bottom: 1px solid #ddd; text-align: left; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    input, textarea, select { width: 100%; padding: .5rem; font-size: 1rem; box-sizing: border-box; }
+    button { margin-top: 1rem; padding: .6rem 1.2rem; font-size: 1rem; background: #1d4e89; color: #fff; border: 0; cursor: pointer; }
+    .error { color: #b00020; margin: .25rem 0 0; }
+    .status { font-size: .85rem; padding: .15rem .5rem; border-radius: 1rem; background: #e5e7eb; }
+    .status-published { background: #d1fae5; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>MITS Daily Diary</strong>
+    <nav>
+      <a href="{{ url_for('index') }}">All homework</a>
+      <a href="{{ url_for('new_homework') }}">Post homework</a>
+      <a href="{{ url_for('diary') }}">Daily diary</a>
+      <a href="{{ url_for('about') }}">About</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
