@@ -42,6 +42,9 @@ def validate_homework(form):
     date_set = parse_date(data["date_set"])
     if date_set is None:
         errors["date_set"] = "Enter a real date (YYYY-MM-DD)."
+    else:
+        # Always store the standard YYYY-MM-DD form (fromisoformat also accepts 20261123).
+        data["date_set"] = date_set.isoformat()
 
     due = None
     if data["due_date"]:
@@ -50,6 +53,8 @@ def validate_homework(form):
             errors["due_date"] = "Enter a real date (YYYY-MM-DD)."
         elif date_set and due < date_set:
             errors["due_date"] = "Due date cannot be before the date set."
+        else:
+            data["due_date"] = due.isoformat()
 
     data["details"] = data["details"] or None
     data["due_date"] = data["due_date"] or None
@@ -113,9 +118,10 @@ def change_status(homework_id):
 @app.route("/diary")
 def diary():
     class_name = (request.args.get("class_name") or "").strip()
-    day = request.args.get("date") or date.today().isoformat()
-    if parse_date(day) is None:
+    parsed_day = parse_date(request.args.get("date") or date.today().isoformat())
+    if parsed_day is None:
         abort(400)
+    day = parsed_day.isoformat()
     rows = []
     if class_name:
         rows = db.get_db().execute(
