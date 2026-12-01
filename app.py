@@ -24,10 +24,16 @@ def parse_date(value):
         return None
 
 
+def tidy_class_name(value):
+    """Trim and collapse repeated spaces so '3rd  Class B ' becomes '3rd Class B'."""
+    return " ".join((value or "").split())
+
+
 def validate_homework(form):
     """Return (clean_data, errors) for a submitted homework form."""
     data = {key: (form.get(key) or "").strip() for key in
             ("class_name", "subject", "title", "details", "date_set", "due_date")}
+    data["class_name"] = tidy_class_name(data["class_name"])
     errors = {}
 
     for field, label in (("class_name", "Class"), ("subject", "Subject"), ("title", "Title")):
@@ -117,7 +123,7 @@ def change_status(homework_id):
 
 @app.route("/diary")
 def diary():
-    class_name = (request.args.get("class_name") or "").strip()
+    class_name = tidy_class_name(request.args.get("class_name"))
     parsed_day = parse_date(request.args.get("date") or date.today().isoformat())
     if parsed_day is None:
         abort(400)
@@ -126,7 +132,7 @@ def diary():
     if class_name:
         rows = db.get_db().execute(
             "SELECT * FROM homework WHERE status = 'published' "
-            "AND class_name = ? AND date_set = ? ORDER BY subject",
+            "AND class_name = ? COLLATE NOCASE AND date_set = ? ORDER BY subject",
             (class_name, day),
         ).fetchall()
     return render_template("diary.html", homework=rows, class_name=class_name, day=day)
