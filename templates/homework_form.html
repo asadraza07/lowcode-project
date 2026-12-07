@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Post homework · MITS Daily Diary{% endblock %}
+{% block content %}
+<h1>Post homework</h1>
+{% if errors %}<p class="error" role="alert">Please fix the highlighted fields.</p>{% endif %}
+<form method="post" action="{{ url_for('create_homework') }}" novalidate>
+  <label for="class_name">Class (e.g. 3rd Class B)</label>
+  <input id="class_name" name="class_name" maxlength="50" value="{{ form.class_name or '' }}">
+  {% if errors.class_name %}<p class="error">{{ errors.class_name }}</p>{% endif %}
+
+  <label for="subject">Subject</label>
+  <input id="subject" name="subject" maxlength="100" value="{{ form.subject or '' }}">
+  {% if errors.subject %}<p class="error">{{ errors.subject }}</p>{% endif %}
+
+  <label for="title">Title</label>
+  <input id="title" name="title" maxlength="200" value="{{ form.title or '' }}">
+  {% if errors.title %}<p class="error">{{ errors.title }}</p>{% endif %}
+
+  <label for="details">Details (optional)</label>
+  <textarea id="details" name="details" rows="5" maxlength="2000">{{ form.details or '' }}</textarea>
+  {% if errors.details %}<p class="error">{{ errors.details }}</p>{% endif %}
+
+  <label for="date_set">Date set</label>
+  <input id="date_set" name="date_set" type="date" value="{{ form.date_set or '' }}">
+  {% if errors.date_set %}<p class="error">{{ errors.date_set }}</p>{% endif %}
+
+  <label for="due_date">Due date (optional)</label>
+  <input id="due_date" name="due_date" type="date" value="{{ form.due_date or '' }}">
+  {% if errors.due_date %}<p class="error">{{ errors.due_date }}</p>{% endif %}
+
+  <button type="submit">Save as draft</button>
+</form>
+{% endblock %}

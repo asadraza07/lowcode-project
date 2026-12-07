@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}All homework · MITS Daily Diary{% endblock %}
+{% block content %}
+<h1>All homework</h1>
+{% if homework %}
+<table>
+  <thead>
+    <tr><th>Date set</th><th>Class</th><th>Subject</th><th>Title</th><th>Due</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+  {% for hw in homework %}
+    <tr>
+      <td>{{ hw.date_set }}</td>
+      <td>{{ hw.class_name }}</td>
+      <td>{{ hw.subject }}</td>
+      <td><a href="{{ url_for('show_homework', homework_id=hw.id) }}">{{ hw.title }}</a></td>
+      <td>{{ hw.due_date or "—" }}</td>
+      <td><span class="status status-{{ hw.status }}">{{ hw.status }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No homework yet. <a href="{{ url_for('new_homework') }}">Post the first one.</a></p>
+{% endif %}
+{% endblock %}
