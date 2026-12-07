@@ -1,15 +1,18 @@
 """MITS School Daily Diary - Week 3: homework only (no login, no uploads yet)."""
+import hmac
 import os
 import secrets
 from datetime import date
 
-from flask import Flask, abort, redirect, render_template, request, url_for
+from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 
 import db
 
 app = Flask(__name__)
 # Never hard-code the secret key: read it from the environment.
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+# Reject request bodies over 16 KB (a homework entry is far smaller).
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 db.init_app(app)
 
 STATUSES = ("draft", "published")
@@ -136,6 +139,71 @@ def diary():
             (class_name, day),
         ).fetchall()
     return render_template("diary.html", homework=rows, class_name=class_name, day=day)
+
+
+HOOK_FIELDS = ("class_name", "subject", "title", "details", "date_set", "due_date")
+
+
+def hook_error(status, message, fields=None):
+    body = {"error": message}
+    if fields:
+        body["fields"] = fields
+    return jsonify(body), status
+
+
+@app.route("/hooks/homework", methods=["POST"])
+def homework_hook():
+    """Webhook for automations (e.g. Make): create a homework entry from JSON.
+
+    Requires the header X-Hook-Token to match the HOOK_TOKEN environment variable.
+    """
+    expected = os.environ.get("HOOK_TOKEN")
+    if not expected:
+        return hook_error(503, "Webhook is disabled: HOOK_TOKEN is not set on the server.")
+    supplied = request.headers.get("X-Hook-Token", "")
+    if not hmac.compare_digest(supplied.encode(), expected.encode()):
+        return hook_error(401, "Missing or wrong X-Hook-Token header.")
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return hook_error(400, "Body must be a JSON object.")
+    wrong_type = [k for k in HOOK_FIELDS if payload.get(k) is not None and not isinstance(payload[k], str)]
+    if wrong_type:
+        return hook_error(400, "These fields must be text.", {k: "Must be text." for k in wrong_type})
+    publish = payload.get("publish", False)
+    if not isinstance(publish, bool):
+        return hook_error(400, "publish must be true or false.")
+
+    data, errors = validate_homework(payload)
+    if errors:
+        return hook_error(400, "Validation failed.", errors)
+
+    status = "published" if publish else "draft"
+    conn = db.get_db()
+    cur = conn.execute(
+        "INSERT INTO homework (class_name, subject, title, details, date_set, due_date, status) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (data["class_name"], data["subject"], data["title"],
+         data["details"], data["date_set"], data["due_date"], status),
+    )
+    conn.commit()
+    homework_id = cur.lastrowid
+    reference = f"HW-{data['date_set'].replace('-', '')}-{homework_id:04d}"
+    return jsonify({
+        "id": homework_id,
+        "reference": reference,
+        "status": status,
+        "class_name": data["class_name"],
+        "date_set": data["date_set"],
+        "diary_url": url_for("diary", class_name=data["class_name"], date=data["date_set"], _external=True),
+    }), 201
+
+
+@app.errorhandler(413)
+def too_large(error):
+    if request.path.startswith("/hooks/"):
+        return hook_error(413, "Request body is too large (16 KB maximum).")
+    return error
 
 
 @app.route("/about")
