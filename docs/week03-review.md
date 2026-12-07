@@ -19,11 +19,18 @@ Each finding was checked by running the app with a test client, not taken on tru
 | 5 | — | (missed by Gemini) Forms have no CSRF protection | Real, low risk now: no logins and no sessions yet. | Leave (when logins are added) |
 | 6 | app.py:13 | (Gemini called this good) Random `SECRET_KEY` fallback | It is not hard-coded, but it changes on every restart, which will log everyone out once logins exist. | Leave (set SECRET_KEY in the environment when logins are added) |
 
+> **Declaration:** the three sections below were drafted with Claude from the tested results in the table. I checked each point and agree with it.
+
 ## What I fixed, and why
-[YOU WRITE — two or three sentences per fix, in your own words. Which findings did you fix (1 and 2), what was the risk to a teacher or parent, and what commit fixed each one?]
+- **Finding 1 (dates), commit 5c4f72d.** A date such as `20261123` passed the Python check but crashed the page with a 500 error, so a teacher would lose what they typed with no explanation. Dates are now always saved as YYYY-MM-DD.
+- **Finding 2 (class names), commit f03b6d7.** A parent typing `3rd class b` saw an empty diary even though homework existed for "3rd Class B", so they would think there was no homework. Class names are now tidied and matched regardless of case.
 
 ## What I am knowingly leaving, and why
-[YOU WRITE — for findings 3–6: why it is acceptable to leave each one for now, and when you will deal with it.]
+- **Findings 3 and 4** only affect testing or a wrong configuration, not teachers or parents. Week 5 replaces how the database is created with migrations.
+- **Findings 5 and 6** only matter once people log in, and the app has no logins yet. I will add CSRF protection and set SECRET_KEY in the environment when logins are added.
 
 ## What the reviewer got wrong
-[YOU WRITE — reviewers hallucinate and miss things too. Points to consider: Gemini said "you didn't include a specific question" and gave no line numbers although the prompt asked for them; it under-rated finding 1 (it causes a crash, not just "inconsistent behaviour"); it praised the random SECRET_KEY; it missed CSRF.]
+- It gave no file and line numbers, although the prompt asked for them, and said I "didn't include a specific question".
+- It described finding 1 as "inconsistent behaviour"; in testing it crashed the app.
+- It praised the random SECRET_KEY fallback without noticing it changes on every restart.
+- It missed the lack of CSRF protection completely.

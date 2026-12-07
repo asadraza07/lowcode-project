@@ -19,4 +19,5 @@ Tool: Gemini   Date: 1 Dec 2026
 Prompt (verbatim):
 Review this Flask application for correctness, structure and security. List concrete problems with file and line. Do not rewrite it.
 (code from app.py, db.py, schema.sql and templates/ pasted underneath)
-Outcome: (fill in after checking the findings)
+Outcome: 4 findings checked by running the app: 2 real and fixed (dates crashed the app; class-name matching hid homework), 2 real but low impact and left. Gemini gave no line numbers, under-rated the date crash, praised the random SECRET_KEY and missed CSRF.
+Claude checked each finding with tests, wrote fixes 5c4f72d and f03b6d7, and drafted the judgement sections of docs/week03-review.md; I reviewed and agreed (declared in that file).
